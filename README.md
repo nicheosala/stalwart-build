@@ -30,9 +30,9 @@ gh attestation verify stalwart-<version>-aarch64-sqlite.tar.gz --repo nicheosala
 
 ## Building a new version
 
-`check.yml` runs every 5 minutes and dispatches `build.yml` when upstream's
-latest release has no matching release here. It deletes its own successful
-runs, so only failures stay in the Actions tab.
+An external job checks upstream every 5 minutes and dispatches `build.yml`
+when upstream's latest release has no matching release here. Each version is
+dispatched once: if its build fails, rerun it by hand.
 
 To build by hand: Actions → Build → Run workflow, with the upstream version
 (e.g. `1.0.0`), or:
