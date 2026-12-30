@@ -14,7 +14,6 @@ permissions: {}
 concurrency: build-${{ inputs.version }}
 
 env:
-  RUST_VERSION: "1.101.0"
   FEATURES: "sqlite"
 
 jobs:
@@ -26,6 +25,7 @@ jobs:
       contents: read
     outputs:
       commit: ${{ steps.src.outputs.commit }}
+      rust: ${{ steps.rust.outputs.version }}
     steps:
       - name: Validate version
         env:
@@ -54,12 +54,16 @@ jobs:
           sudo chmod 600 "$f" && sudo mkswap "$f" && sudo swapon "$f"
           free -h
 
+      # Latest stable, as upstream: its dependencies often need a recent one.
       - name: Install Rust
+        id: rust
         run: |
           rustup set profile minimal
-          rustup toolchain install "$RUST_VERSION"
-          rustup default "$RUST_VERSION"
-          rustc --version
+          rustup toolchain install stable
+          rustup default stable
+          version=$(rustc --version | cut -d' ' -f2)
+          echo "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Cache cargo registry
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -121,6 +125,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           COMMIT: ${{ needs.build.outputs.commit }}
+          RUST_VERSION: ${{ needs.build.outputs.rust }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           cat > notes.md <<EOF
